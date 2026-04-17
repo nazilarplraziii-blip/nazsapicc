@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Nazsa Pic</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<script>
+tailwind.config={theme:{extend:{fontFamily:{display:['Space Grotesk','sans-serif'],body:['DM Sans','sans-serif']}}}}
+</script>
+<style>
+:root{--bg:#0a0a0a;--surface:#161616;--card:#1e1e1e;--border:#2a2a2a;--text:#f0f0f0;--muted:#777;--accent:#e84393;--accent2:#fd79a8;--green:#00b894;--blue:#0984e3}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);overflow:hidden;height:100dvh;width:100vw;position:fixed;inset:0}
+h1,h2,h3,h4{font-family:'Space Grotesk',sans-serif}
+
+.screen{position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;background:var(--bg)}
+.screen.off{display:none!important}
+
+/* Tombol utama */
+.btn-main{background:var(--accent);color:#fff;font-weight:700;transition:all .15s;box-shadow:0 4px 20px rgba(232,67,147,.3)}
+.btn-main:active{transform:scale(.96);box-shadow:0 2px 10px rgba(232,67,147,.2)}
+.btn-main:disabled{opacity:.3;pointer-events:none}
+.btn-sec{background:var(--card);color:var(--text);border:1px solid var(--border);font-weight:600;transition:all .15s}
+.btn-sec:active{transform:scale(.96);background:var(--border)}
+.btn-green{background:var(--green);color:#fff;font-weight:700;transition:all .15s;box-shadow:0 3px 15px rgba(0,184,148,.3)}
+.btn-green:active{transform:scale(.96)}
+
+/* Template card */
+.tpl-c{background:var(--card);border:2px solid var(--border);border-radius:14px;cursor:pointer;transition:all .2s;flex-shrink:0;overflow:hidden}
+.tpl-c:active{transform:scale(.96)}
+.tpl-c.on{border-color:var(--accent);box-shadow:0 0 0 2px rgba(232,67,147,.25)}
+
+/* Effect chip */
+.fx-c{background:var(--card);border:2px solid var(--border);border-radius:10px;cursor:pointer;transition:all .15s;flex-shrink:0}
+.fx-c:active{transform:scale(.93)}
+.fx-c.on{border-color:var(--accent);background:rgba(232,67,147,.08)}
+
+/* Sticker pick */
+.sp{background:var(--card);border:2px solid var(--border);border-radius:10px;cursor:pointer;transition:all .15s;flex-shrink:0}
+.sp:active{transform:scale(.88)}
+.sp:active{border-color:var(--accent)}
+
+/* Flash */
+.flash{position:fixed;inset:0;background:#fff;z-index:99999;pointer-events:none;animation:fl .3s ease-out forwards}
+@keyframes fl{0%{opacity:.95}100%{opacity:0}}
+
+/* Countdown */
+.cd-n{font-family:'Space Grotesk',sans-serif;font-size:5.5rem;font-weight:700;color:#fff;text-shadow:0 0 40px rgba(232,67,147,.6);animation:cdp .7s ease-out}
+@keyframes cdp{0%{transform:scale(2.5);opacity:0}25%{transform:scale(.85);opacity:1}100%{transform:scale(1);opacity:.15}}
+
+/* Confetti */
+.cnf{position:absolute;border-radius:1px;animation:cnd ease-out forwards;pointer-events:none}
+@keyframes cnd{0%{transform:translateY(0) rotate(0);opacity:1}100%{transform:translateY(260px) rotate(600deg);opacity:0}}
+
+/* Mirror */
+.mir{transform:scaleX(-1)}
+
+/* Filter */
+.fi-none{filter:none}.fi-bw{filter:grayscale(1)}.fi-sepia{filter:sepia(.8)}
+.fi-vint{filter:sepia(.3) brightness(.92) contrast(1.08) saturate(.8)}
+.fi-bright{filter:brightness(1.3)}.fi-warm{filter:sepia(.15) saturate(1.4) brightness(1.05)}
+.fi-cool{filter:hue-rotate(15deg) saturate(.85) brightness(1.05)}
+.fi-contrast{filter:contrast(1.5) brightness(1.08)}
+.fi-soft{filter:blur(.6px) brightness(1.1)}.fi-pop{filter:saturate(1.8) contrast(1.15) brightness(1.05)}
+
+/* Stiker draggable */
+.stk{position:absolute;cursor:grab;user-select:none;touch-action:none}
+.stk .del{position:absolute;top:-6px;right:-6px;width:16px;height:16px;background:#ff3344;color:#fff;border-radius:50%;font-size:8px;display:flex;align-items:center;justify-content:center;border:1.5px solid var(--bg);opacity:0;transition:opacity .15s;pointer-events:auto}
+.stk:active .del{opacity:1}
+
+/* Toast */
+.tst{animation:ti .2s ease-out,to .2s 1.8s ease-in forwards;background:var(--card);border:1px solid var(--border);color:var(--text);padding:10px 16px;border-radius:12px;font-size:13px;font-weight:600;pointer-events:none}
+@keyframes ti{0%{transform:translateY(-10px) scale(.95);opacity:0}100%{transform:translateY(0) scale(1);opacity:1}}
+@keyframes to{to{opacity:0;transform:translateY(-6px)}}
+
+/* Scrollbar */
+::-webkit-scrollbar{width:2px;height:2px}::-webkit-scrollbar-thumb{background:var(--border);border-radius:1px}
+
+.safe-b{padding-bottom:max(8px,env(safe-area-inset-bottom))}
+
+/* Pulse */
+.pulse-cap{animation:pc 1.8s ease-out infinite}
+@keyframes pc{0%{box-shadow:0 0 0 0 rgba(232,67,147,.5)}100%{box-shadow:0 0 0 14px rgba(232,67,147,0)}}
+
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+
+<!-- Toast -->
+<div id="toasts" class="fixed top-3 left-3 right-3 z-[100000] flex flex-col items-center gap-2 pointer-events-none"></div>
+
+<!-- ===== HOME ===== -->
+<div id="sHome" class="screen">
+    <div class="flex-1 overflow-y-auto">
+        <!-- Header -->
+        <div class="px-5 pt-8 pb-4">
+            <div class="flex items-center gap-3 mb-1">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-[#e84393] to-[#fd79a8] flex items-center justify-center">
+                    <i class="fas fa-camera text-white text-sm"></i>
+                </div>
+                <div>
+                    <h1 class="text-2xl font-bold tracking-tight">Nazsa Pic</h1>
+                    <p class="text-xs text-[var(--muted)]">Photobooth Studio</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Pilih Layout -->
+        <div class="px-5 pb-3">
+            <h2 class="text-sm font-bold mb-3 text-[var(--muted)] uppercase tracking-wider">Layout</h2>
+            <div id="tplList" class="flex gap-2.5 overflow-x-auto pb-2"></div>
+        </div>
+
+        <!-- Pilih Frame -->
+        <div class="px-5 pb-3">
+            <h2 class="text-sm font-bold mb-3 text-[var(--muted)] uppercase tracking-wider">Frame</h2>
+            <div id="frameList" class="flex gap-2 overflow-x-auto pb-2"></div>
+        </div>
+
+        <!-- Pilih Border -->
+        <div class="px-5 pb-4">
+            <h2 class="text-sm font-bold mb-3 text-[var(--muted)] uppercase tracking-wider">Border</h2>
+            <div id="borderList" class="flex gap-2 overflow-x-auto pb-2"></div>
+        </div>
+
+        <!-- Preview kecil -->
+        <div class="px-5 pb-4">
+            <h2 class="text-sm font-bold mb-3 text-[var(--muted)] uppercase tracking-wider">Preview</h2>
+            <div class="flex justify-center">
+                <canvas id="prevCvs" class="rounded-lg shadow-lg" style="max-width:260px;width:100%;"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tombol -->
+    <div class="px-5 pt-2 pb-3 safe-b bg-gradient-to-t from-[var(--bg)] via-[var(--bg)] to-transparent">
+        <button id="btnGo" onclick="openCam()" disabled class="btn-main w-full py-3.5 rounded-2xl text-base flex items-center justify-center gap-2">
+            <i class="fas fa-camera"></i> Buka Kamera
+        </button>
+    </div>
+</div>
+
+<!-- ===== CAMERA ===== -->
+<div id="sCam" class="screen off">
+    <div class="flex items-center justify-between px-3 py-2 bg-[var(--surface)] z-20">
+        <button onclick="goHome()" class="w-9 h-9 rounded-xl bg-[var(--card)] flex items-center justify-center" aria-label="Kembali"><i class="fas fa-arrow-left text-sm"></i></button>
+        <div class="text-center">
+            <p id="cTplName" class="font-bold text-xs"></p>
+            <p id="cSlot" class="text-[10px] text-[var(--muted)]"></p>
+        </div>
+        <button onclick="togMirror()" class="w-9 h-9 rounded-xl bg-[var(--card)] flex items-center justify-center" aria-label="Mirror"><i class="fas fa-right-left text-sm"></i></button>
+    </div>
+
+    <div class="flex-1 relative bg-black overflow-hidden">
+        <video id="vid" autoplay playsinline class="w-full h-full object-cover mir fi-none"></video>
+        <div id="cdW" class="absolute inset-0 flex items-center justify-center bg-black/40 z-10 hidden">
+            <span id="cdN" class="cd-n"></span>
+        </div>
+        <div id="cnfBox" class="absolute inset-0 pointer-events-none overflow-hidden z-10"></div>
+        <div class="absolute inset-0 flex items-center justify-center pointer-events-none z-5">
+            <div class="border border-white/20 rounded-xl" style="width:88%;height:82%"></div>
+        </div>
+    </div>
+
+    <div id="thumbs" class="flex gap-1.5 px-3 py-1.5 overflow-x-auto bg-[var(--surface)] min-h-[48px] items-center">
+        <p id="thEmpty" class="text-[11px] text-[var(--muted)] w-full text-center">Belum ada foto</p>
+    </div>
+
+    <div class="flex items-center justify-center gap-2 py-1.5 bg-[var(--bg)]">
+        <button onclick="setTmr('inst')" class="tmb px-2.5 py-1 rounded-lg text-[11px] font-bold bg-[var(--accent)] text-white" data-t="inst">Langsung</button>
+        <button onclick="setTmr('3')" class="tmb px-2.5 py-1 rounded-lg text-[11px] font-bold bg-[var(--card)] text-[var(--muted)]" data-t="3">3 detik</button>
+        <button onclick="setTmr('5')" class="tmb px-2.5 py-1 rounded-lg text-[11px] font-bold bg-[var(--card)] text-[var(--muted)]" data-t="5">5 detik</button>
+    </div>
+
+    <div class="bg-[var(--surface)] px-3 py-2">
+        <div id="fxBar" class="flex gap-1.5 overflow-x-auto"></div>
+    </div>
+
+    <div class="flex items-center justify-center py-2.5 safe-b bg-[var(--surface)] gap-4">
+        <button onclick="retakeLast()" id="btnRet" class="w-11 h-11 rounded-full bg-[var(--card)] flex items-center justify-center text-[var(--muted)]" aria-label="Ulangi foto terakhir"><i class="fas fa-rotate-left text-sm"></i></button>
+        <button onclick="triggerCap()" id="btnCap" class="btn-main pulse-cap w-14 h-14 rounded-full text-xl flex items-center justify-center" aria-label="Ambil Foto"><i class="fas fa-camera"></i></button>
+        <button onclick="toEdit()" id="btnEd" class="w-11 h-11 rounded-full bg-[var(--card)] flex items-center justify-center text-[var(--muted)]" aria-label="Editor"><i class="fas fa-pen text-sm"></i></button>
+    </div>
+</div>
+
+<!-- ===== EDITOR ===== -->
+<div id="sEdit" class="screen off">
+    <div class="flex items-center justify-between px-3 py-2 bg-[var(--surface)] z-20">
+        <button onclick="backCam()" class="w-9 h-9 rounded-xl bg-[var(--card)] flex items-center justify-center" aria-label="Kembali"><i class="fas fa-arrow-left text-sm"></i></button>
+        <h3 class="font-bold text-xs">Edit & Simpan</h3>
+        <button onclick="saveResult()" class="btn-green px-3 py-1.5 rounded-xl text-xs flex items-center gap-1"><i class="fas fa-download"></i>Save</button>
+    </div>
+
+    <div class="flex-1 overflow-y-auto bg-[#111] flex justify-center p-3" id="cvsScroll">
+        <div id="cvsBox" class="relative inline-block shadow-2xl rounded-lg overflow-hidden" style="max-width:100%">
+            <canvas id="cvs"></canvas>
+            <div id="stkLay" class="absolute inset-0"></div>
+        </div>
+    </div>
+
+    <div class="bg-[var(--surface)] border-t border-[var(--border)] safe-b">
+        <div class="flex items-center justify-between px-3 pt-2">
+            <p class="text-[10px] font-bold text-[var(--muted)] uppercase tracking-wider">Stiker</p>
+            <button onclick="clearStk()" class="text-[10px] text-[var(--muted)] font-bold">Hapus Semua</button>
+        </div>
+        <div id="stkPan" class="flex gap-2 px-3 py-2 overflow-x-auto"></div>
+        <div class="flex items-center justify-center gap-3 px-3 pb-2">
+            <button onclick="stkSz(-6)" class="w-7 h-7 rounded-lg bg-[var(--card)] flex items-center justify-center"><i class="fas fa-minus text-[9px]"></i></button>
+            <span id="stkLbl" class="text-[10px] font-bold w-8 text-center">60px</span>
+            <button onclick="stkSz(6)" class="w-7 h-7 rounded-lg bg-[var(--card)] flex items-center justify-center"><i class="fas fa-plus text-[9px]"></i></button>
+        </div>
+    </div>
+</div>
+
+<script>
+// ===================== LAYOUT DATA =====================
+const LAYOUTS=[
+{id:'l1',name:'1 Foto',n:1,cW:540,cH:720,
+ lay:[{x:30,y:30,w:480,h:660}]},
+{id:'l2',name:'2 Strip',n:2,cW:540,cH:740,
+ lay:[{x:30,y:60,w:480,h:310},{x:30,y:395,w:480,h:310}]},
+{id:'l3',name:'3 Strip',n:3,cW:420,cH:960,
+ lay:[{x:25,y:70,w:370,h:250},{x:25,y:345,w:370,h:250},{x:25,y:620,w:370,h:250}]},
+{id:'l4',name:'4 Grid',n:4,cW:620,cH:620,
+ lay:[{x:15,y:15,w:288,h:216},{x:317,y:15,w:288,h:216},{x:15,y:246,w:288,h:216},{x:317,y:246,w:288,h:216}]},
+{id:'l5',name:'4 Strip',n:4,cW:420,cH:1250,
+ lay:[{x:25,y:70,w:370,h:250},{x:25,y:345,w:370,h:250},{x:25,y:620,w:370,h:250},{x:25,y:895,w:370,h:250}]},
+{id:'l6',name:'6 Collage',n:6,cW:660,cH:520,
+ lay:[{x:10,y:10,w:205,h:154},{x:227,y:10,w:205,h:154},{x:444,y:10,w:205,h:154},{x:10,y:176,w:205,h:154},{x:227,y:176,w:205,h:154},{x:444,y:176,w:205,h:154}]}
+];
+
+// Frame styles
+const FRAMES=[
+{id:'f1',name:'Clean',color:'#ffffff',shadow:true},
+{id:'f2',name:'Hitam',color:'#111111',shadow:false},
+{id:'f3',name:'Pink',color:'#e84393',shadow:false},
+{id:'f4',name:'Gold',color:'#d4a44c',shadow:false},
+{id:'f5',name:'Mint',color:'#00b894',shadow:false},
+{id:'f6',name:'Navy',color:'#2d3436',shadow:false}
+];
+
+// Border styles
+const BORDERS=[
+{id:'b1',name:'Tanpa',type:'none'},
+{id:'b2',name:'Solid 2px',type:'solid',w:2},
+{id:'b3',name:'Solid 4px',type:'solid',w:4},
+{id:'b4',name:'Garis Film',type:'film'},
+{id:'b5',name:'Dashed',type:'dashed',w:2},
+{id:'b6',name:'Double',type:'double',w:3}
+];
+
+// Efek
+const FXS=[
+{id:'none',name:'Normal',cls:'fi-none',cv:'none'},
+{id:'bw',name:'B&W',cls:'fi-bw',cv:'grayscale(1)'},
+{id:'sepia',name:'Sepia',cls:'fi-sepia',cv:'sepia(.8)'},
+{id:'vint',name:'Vintage',cls:'fi-vint',cv:'sepia(.3) brightness(.92) contrast(1.08) saturate(.8)'},
+{id:'bright',name:'Bright',cls:'fi-bright',cv:'brightness(1.3)'},
+{id:'warm',name:'Warm',cls:'fi-warm',cv:'sepia(.15) saturate(1.4) brightness(1.05)'},
+{id:'cool',name:'Cool',cls:'fi-cool',cv:'hue-rotate(15deg) saturate(.85) brightness(1.05)'},
+{id:'contrast',name:'Contrast',cls:'fi-contrast',cv:'contrast(1.5) brightness(1.08)'},
+{id:'soft',name:'Soft',cls:'fi-soft',cv:'blur(.6px) brightness(1.1)'},
+{id:'pop',name:'Pop',cls:'fi-pop',cv:'saturate(1.8) contrast(1.15) brightness(1.05)'}
+];
+
+// Stiker (SVG sederhana tapi bersih)
+const STKS=[
+{n:'Hati',s:`<svg viewBox="0 0 60 54" xmlns="http://www.w3.org/2000/svg"><path d="M30 50C10 35 0 22 6 12c4-7 14-7 24 4 10-11 20-11 24-4 6 10-4 23-24 38z" fill="#e84393"/></svg>`},
+{n:'Bintang',s:`<svg viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg"><polygon points="30,3 37,22 57,22 41,34 47,54 30,42 13,54 19,34 3,22 23,22" fill="#fdcb6e"/></svg>`},
+{n:'Kucing',s:`<svg viewBox="0 0 70 70" xmlns="http://www.w3.org/2000/svg"><polygon points="12,25 20,4 28,25" fill="#bbb"/><polygon points="42,25 50,4 58,25" fill="#bbb"/><circle cx="35" cy="40" r="22" fill="#ccc"/><circle cx="28" cy="36" r="3" fill="#333"/><circle cx="42" cy="36" r="3" fill="#333"/><ellipse cx="35" cy="42" rx="2" ry="1.5" fill="#e84393"/><path d="M31,46q4,4 8,0" fill="none" stroke="#555" stroke-width="1.2" stroke-linecap="round"/></svg>`},
+{n:'Bulan',s:`<svg viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg"><path d="M35 5a25 25 0 1 0 0 50 20 20 0 0 1 0-50z" fill="#ffeaa7"/></svg>`},
+{n:'Petir',s:`<svg viewBox="0 0 50 65" xmlns="http://www.w3.org/2000/svg"><polygon points="30,0 10,30 22,30 16,65 42,25 28,25" fill="#fdcb6e"/></svg>`},
+{n:'Mahkota',s:`<svg viewBox="0 0 70 45" xmlns="http://www.w3.org/2000/svg"><polygon points="5,38 13,8 24,28 35,3 46,28 57,8 65,38" fill="#d4a44c" stroke="#b8860b" stroke-width="1.5"/><rect x="5" y="34" width="60" height="10" rx="2" fill="#d4a44c" stroke="#b8860b" stroke-width="1.5"/></svg>`},
+{n:'Bunga',s:`<svg viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg"><circle cx="30" cy="18" r="9" fill="#e84393"/><circle cx="20" cy="27" r="9" fill="#fd79a8"/><circle cx="40" cy="27" r="9" fill="#fd79a8"/><circle cx="22" cy="38" r="9" fill="#e84393"/><circle cx="38" cy="38" r="9" fill="#e84393"/><circle cx="30" cy="30" r="7" fill="#ffeaa7"/></svg>`},
+{n:'Awan',s:`<svg viewBox="0 0 70 40" xmlns="http://www.w3.org/2000/svg"><ellipse cx="25" cy="25" rx="18" ry="13" fill="#dfe6e9"/><ellipse cx="45" cy="23" rx="16" ry="12" fill="#dfe6e9"/><ellipse cx="35" cy="18" rx="15" ry="13" fill="#dfe6e9"/></svg>`},
+{n:'Pita',s:`<svg viewBox="0 0 70 45" xmlns="http://www.w3.org/2000/svg"><path d="M35 8C22 0 8 5 4 14c-4 8 5 16 18 12L35 22l13 4c13 4 22-4 18-12-4-9-18-14-31-6z" fill="#e84393"/><ellipse cx="35" cy="12" rx="5" ry="4" fill="#fd79a8"/></svg>`},
+{n:'Crown',s:`<svg viewBox="0 0 70 50" xmlns="http://www.w3.org/2000/svg"><polygon points="5,42 15,10 28,30 35,5 42,30 55,10 65,42" fill="none" stroke="#d4a44c" stroke-width="3" stroke-linejoin="round"/></svg>`},
+{n:'Note',s:`<svg viewBox="0 0 50 60" xmlns="http://www.w3.org/2000/svg"><path d="M10 10h25v35H10z" fill="#333"/><path d="M35 10l10 10H35z" fill="#555"/><line x1="15" y1="22" x2="30" y2="22" stroke="#888" stroke-width="1.5"/><line x1="15" y1="28" x2="28" y2="28" stroke="#888" stroke-width="1.5"/><line x1="15" y1="34" x2="25" y2="34" stroke="#888" stroke-width="1.5"/></svg>`},
+{n:'Pelangi',s:`<svg viewBox="0 0 80 45" xmlns="http://www.w3.org/2000/svg"><path d="M5 40a35 35 0 0 1 70 0" fill="none" stroke="#e74c3c" stroke-width="5"/><path d="M9 40a31 31 0 0 1 62 0" fill="none" stroke="#e67e22" stroke-width="5"/><path d="M13 40a27 27 0 0 1 54 0" fill="none" stroke="#f1c40f" stroke-width="5"/><path d="M17 40a23 23 0 0 1 46 0" fill="none" stroke="#2ecc71" stroke-width="5"/><path d="M21 40a19 19 0 0 1 38 0" fill="none" stroke="#3498db" stroke-width="5"/><path d="M25 40a15 15 0 0 1 30 0" fill="none" stroke="#9b59b6" stroke-width="5"/></svg>`}
+];
+
+// ===================== STATE =====================
+let S={
+    layout:null, frame:null, border:null,
+    photos:[], slot:0, fx:'none',
+    mirror:true, timer:'inst',
+    stickers:[], stkSize:60, stkId:1,
+    stream:null
+};
+
+const vid=document.getElementById('vid');
+const cvs=document.getElementById('cvs');
+const stkLay=document.getElementById('stkLay');
+
+// ===================== INIT =====================
+document.addEventListener('DOMContentLoaded',()=>{
+    buildLayouts();
+    buildFrames();
+    buildBorders();
+    buildFx();
+    buildStk();
+    updatePreview();
+});
+
+// ===================== BUILD UI =====================
+function buildLayouts(){
+    const el=document.getElementById('tplList');
+    LAYOUTS.forEach(l=>{
+        const d=document.createElement('div');
+        d.className='tpl-c p-2.5 w-[90px]';
+        d.dataset.id=l.id;
+        d.onclick=()=>pickLayout(l.id);
+        let h='<div class="grid gap-0.5 mb-1.5"';
+        if(l.n===1)h+=' style="grid-template-columns:1fr"';
+        else if(l.n<=2)h+=' style="grid-template-columns:1fr 1fr"';
+        else if(l.n===3)h+=' style="grid-template-columns:1fr"';
+        else if(l.n===4&&l.id==='l4')h+=' style="grid-template-columns:1fr 1fr"';
+        else if(l.n===4)h+=' style="grid-template-columns:1fr"';
+        else h+=' style="grid-template-columns:1fr 1fr 1fr"';
+        h+='>';
+        for(let i=0;i<l.n;i++)h+=`<div class="bg-[var(--border)] rounded-sm" style="aspect-ratio:4/3"></div>`;
+        h+='</div>';
+        h+=`<p class="text-[10px] font-bold text-center text-[var(--muted)]">${l.name}</p>`;
+        d.innerHTML=h;
+        el.appendChild(d);
+    });
+}
+
+function buildFrames(){
+    const el=document.getElementById('frameList');
+    FRAMES.forEach(f=>{
+        const d=document.createElement('div');
+        d.className='tpl-c p-2 w-[72px] flex flex-col items-center gap-1';
+        d.dataset.id=f.id;
+        d.onclick=()=>pickFrame(f.id);
+        d.innerHTML=`<div class="w-10 h-10 rounded-lg border-2" style="background:${f.color};border-color:${f.color==='#ffffff'?'var(--border)':f.color}"></div><p class="text-[9px] font-bold text-[var(--muted)]">${f.name}</p>`;
+        el.appendChild(d);
+    });
+}
+
+function buildBorders(){
+    const el=document.getElementById('borderList');
+    BORDERS.forEach(b=>{
+        const d=document.createElement('div');
+        d.className='tpl-c px-3 py-2 flex items-center justify-center';
+        d.dataset.id=b.id;
+        d.onclick=()=>pickBorder(b.id);
+        d.innerHTML=`<span class="text-[10px] font-bold text-[var(--muted)]">${b.name}</span>`;
+        el.appendChild(d);
+    });
+}
+
+function buildFx(){
+    const el=document.getElementById('fxBar');
+    FXS.forEach(f=>{
+        const d=document.createElement('button');
+        d.className=`fx-c p-1.5 flex flex-col items-center gap-0.5 ${f.id==='none'?'on':''}`;
+        d.dataset.fx=f.id;
+        d.onclick=()=>setFx(f.id);
+        d.innerHTML=`<div class="w-9 h-9 rounded-md overflow-hidden"><div class="w-full h-full" style="background:linear-gradient(135deg,#e84393,#0984e3,#00b894);${f.cv!=='none'?'filter:'+f.cv+';':''}"></div></div><span class="text-[8px] font-bold text-[var(--muted)] whitespace-nowrap">${f.name}</span>`;
+        el.appendChild(d);
+    });
+}
+
+function buildStk(){
+    const el=document.getElementById('stkPan');
+    STKS.forEach((s,i)=>{
+        const d=document.createElement('button');
+        d.className='sp w-11 h-11 flex items-center justify-center p-1.5';
+        d.title=s.n;
+        d.setAttribute('aria-label','Stiker '+s.n);
+        d.onclick=()=>addStk(i);
+        d.innerHTML=s.s;
+        el.appendChild(d);
+    });
+}
+
+// ===================== PICKERS =====================
+function pickLayout(id){
+    S.layout=LAYOUTS.find(l=>l.id===id);
+    S.photos=[];S.slot=0;
+    document.querySelectorAll('#tplList .tpl-c').forEach(c=>c.classList.toggle('on',c.dataset.id===id));
+    checkReady();updatePreview();
+}
+function pickFrame(id){
+    S.frame=FRAMES.find(f=>f.id===id);
+    document.querySelectorAll('#frameList .tpl-c').forEach(c=>c.classList.toggle('on',c.dataset.id===id));
+    checkReady();updatePreview();
+}
+function pickBorder(id){
+    S.border=BORDERS.find(b=>b.id===id);
+    document.querySelectorAll('#borderList .tpl-c').forEach(c=>c.classList.toggle('on',c.dataset.id===id));
+    checkReady();updatePreview();
+}
+function checkReady(){
+    document.getElementById('btnGo').disabled=!(S.layout&&S.frame&&S.border);
+}
+
+function setFx(id){
+    S.fx=id;
+    const f=FXS.find(x=>x.id===id);
+    vid.className=`w-full h-full object-cover ${S.mirror?'mir':''} ${f.cls}`;
+    document.querySelectorAll('.fx-c').forEach(c=>c.classList.toggle('on',c.dataset.fx===id));
+}
+
+function setTmr(m){
+    S.timer=m;
+    document.querySelectorAll('.tmb').forEach(b=>{
+        const on=b.dataset.t===m;
+        b.className=`tmb px-2.5 py-1 rounded-lg text-[11px] font-bold ${on?'bg-[var(--accent)] text-white':'bg-[var(--card)] text-[var(--muted)]'}`;
+    });
+}
+
+// ===================== PREVIEW =====================
+function updatePreview(){
+    const c=document.getElementById('prevCvs');
+    if(!S.layout||!S.frame||!S.border){c.width=1;c.height=1;return;}
+    const l=S.layout;
+    const sc=0.48;
+    c.width=Math.round(l.cW*sc);
+    c.height=Math.round(l.cH*sc);
+    renderToCanvas(c,l,S.frame,S.border,S.photos,sc);
+}
+
+// ===================== NAVIGASI =====================
+function showScr(id){
+    ['sHome','sCam','sEdit'].forEach(s=>document.getElementById(s).classList.add('off'));
+    document.getElementById(id).classList.remove('off');
+}
+function goHome(){stopCam();showScr('sHome');}
+
+async function openCam(){
+    showScr('sCam');
+    try{
+        S.stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:1280},height:{ideal:960}},audio:false});
+        vid.srcObject=S.stream;
+    }catch(e){
+        toast('Tidak bisa akses kamera. Izinkan akses kamera di browser.','err');
+        goHome();
+    }
+    updCamUI();
+}
+function stopCam(){if(S.stream){S.stream.getTracks().forEach(t=>t.stop());S.stream=null;vid.srcObject=null;}}
+function backCam(){showScr('sCam');updCamUI();}
+function toEdit(){if(S.photos.length===0){toast('Ambil foto dulu!','err');return;}showScr('sEdit');renderEdit();}
+
+function updCamUI(){
+    document.getElementById('cTplName').textContent=S.layout.name+' — '+S.frame.name;
+    updSlot();updThumbs();
+}
+function updSlot(){
+    document.getElementById('cSlot').textContent=`Foto ${Math.min(S.slot+1,S.layout.n)} / ${S.layout.n}`;
+}
+function updThumbs(){
+    const el=document.getElementById('thumbs');
+    if(!S.photos.length){el.innerHTML='<p id="thEmpty" class="text-[11px] text-[var(--muted)] w-full text-center">Belum ada foto</p>';return;}
+    el.innerHTML='';
+    S.photos.forEach((p,i)=>{
+        const d=document.createElement('div');
+        d.className='relative flex-shrink-0 group';
+        d.innerHTML=`<img src="${p.url}" class="w-11 h-11 object-cover rounded-lg border-2 ${i===S.slot?'border-[var(--accent)]':'border-[var(--border)]'}" alt="Foto ${i+1}"/>
+        <button onclick="retake(${i})" class="absolute -top-1 -right-1 w-4 h-4 bg-red-500 text-white rounded-full text-[7px] flex items-center justify-center opacity-0 group-hover:opacity-100" style="opacity:0" ontouchstart="this.style.opacity=1" ontouchend="this.style.opacity=0" aria-label="Ulangi"><i class="fas fa-rotate-left"></i></button>`;
+        el.appendChild(d);
+    });
+}
+
+function togMirror(){
+    S.mirror=!S.mirror;
+    const f=FXS.find(x=>x.id===S.fx);
+    vid.className=`w-full h-full object-cover ${S.mirror?'mir':''} ${f.cls}`;
+}
+
+// ===================== CAPTURE =====================
+async function triggerCap(){
+    if(S.slot>=S.layout.n)return;
+    const btn=document.getElementById('btnCap');
+    btn.disabled=true;
+    const sec=S.timer==='3'?3:S.timer==='5'?5:0;
+    if(sec>0)await countdown(sec);
+    capture();
+    btn.disabled=false;
+}
+
+function countdown(s){
+    return new Promise(res=>{
+        const w=document.getElementById('cdW'),n=document.getElementById('cdN');
+        w.classList.remove('hidden');
+        let c=s;
+        function tick(){
+            if(c<=0){w.classList.add('hidden');res();return;}
+            n.textContent=c;n.style.animation='none';void n.offsetWidth;n.style.animation='cdp .7s ease-out';
+            c--;setTimeout(tick,750);
+        }
+        tick();
+    });
+}
+
+function capture(){
+    // Flash
+    const fl=document.createElement('div');fl.className='flash';document.body.appendChild(fl);setTimeout(()=>fl.remove(),400);
+    // Tangkap
+    const cc=document.createElement('canvas');
+    cc.width=vid.videoWidth||640;cc.height=vid.videoHeight||480;
+    const cx=cc.getContext('2d');
+    if(S.mirror){cx.translate(cc.width,0);cx.scale(-1,1);}
+    const f=FXS.find(x=>x.id===S.fx);
+    if(f.cv!=='none')cx.filter=f.cv;
+    cx.drawImage(vid,0,0);
+    const url=cc.toDataURL('image/jpeg',0.92);
+
+    if(S.slot<S.photos.length)S.photos[S.slot]={url,fx:S.fx};
+    else S.photos.push({url,fx:S.fx});
+    S.slot++;
+    updSlot();updThumbs();confetti();
+
+    if(S.slot>=S.layout.n){
+        toast('Semua foto selesai!','ok');
+        setTimeout(()=>toEdit(),700);
+    }
+}
+
+function retake(i){S.slot=i;updSlot();updThumbs();toast(`Ulangi foto ${i+1}`);}
+function retakeLast(){if(S.slot>0)retake(S.slot-1);else toast('Belum ada foto','err');}
+
+function confetti(){
+    const box=document.getElementById('cnfBox');
+    const cols=['#e84393','#fd79a8','#fdcb6e','#00b894','#0984e3','#6c5ce7','#ff7675'];
+    for(let i=0;i<30;i++){
+        const p=document.createElement('div');p.className='cnf';
+        p.style.left=(10+Math.random()*80)+'%';p.style.top=(5+Math.random()*25)+'%';
+        p.style.backgroundColor=cols[Math.floor(Math.random()*cols.length)];
+        p.style.animationDelay=(Math.random()*.3)+'s';p.style.animationDuration=(.6+Math.random()*.6)+'s';
+        p.style.width=(4+Math.random()*7)+'px';p.style.height=(4+Math.random()*10)+'px';
+        if(Math.random()>.5)p.style.borderRadius='50%';
+        box.appendChild(p);setTimeout(()=>p.remove(),1500);
+    }
+}
+
+// ===================== RENDER CANVAS =====================
+function renderToCanvas(canvas,layout,frame,border,photos,scale){
+    const l=layout;
+    const w=Math.round(l.cW*(scale||1));
+    const h=Math.round(l.cH*(scale||1));
+    canvas.width=w;canvas.height=h;
+    const ctx=canvas.getContext('2d');
+    const s=scale||1;
+
+    // Background frame color
+    ctx.fillStyle=frame.color;
+    ctx.fillRect(0,0,w,h);
+
+    // Film holes jika border film
+    if(border.type==='film'){
+        ctx.fillStyle=frame.color==='#ffffff'?'#ccc':'#444';
+        const gap=Math.round(40*s),r=Math.round(7*s),sx=Math.round(10*s);
+        for(let y=gap;y<h-10;y+=gap){
+            ctx.beginPath();ctx.arc(sx,y,r,0,Math.PI*2);ctx.fill();
+            ctx.beginPath();ctx.arc(w-sx,y,r,0,Math.PI*2);ctx.fill();
+        }
+    }
+
+    // Gambar setiap slot
+    l.lay.forEach((slot,i)=>{
+        const x=slot.x*s,y=slot.y*s,sw=slot.w*s,sh=slot.h*s;
+        const rad=Math.round(6*s);
+
+        // Shadow
+        if(frame.shadow){
+            ctx.save();ctx.shadowColor='rgba(0,0,0,0.2)';ctx.shadowBlur=8*s;ctx.shadowOffsetY=3*s;
+            ctx.fillStyle='#fff';rrPath(ctx,x,y,sw,sh,rad);ctx.fill();ctx.restore();
+        }
+
+        // Frame per slot
+        ctx.fillStyle=frame.color==='#ffffff'?'#f5f5f5':'#222';
+        rrPath(ctx,x-3*s,y-3*s,sw+6*s,sh+6*s,rad+2*s);ctx.fill();
+
+        // Border per slot
+        drawBorder(ctx,x-3*s,y-3*s,sw+6*s,sh+6*s,rad+2*s,border,s,frame.color);
+
+        // Foto atau placeholder
+        ctx.save();rrPath(ctx,x,y,sw,sh,rad);ctx.clip();
+        if(i<photos.length){
+            try{
+                const img=loadImg(photos[i].url);
+                const fx=FXS.find(f=>f.id===photos[i].fx);
+                if(fx&&fx.cv!=='none')ctx.filter=fx.cv;
+                drawCover(ctx,img,x,y,sw,sh);
+                ctx.filter='none';
+            }catch(e){}
+        }else{
+            ctx.fillStyle=frame.color==='#ffffff'?'#e0e0e0':'#333';
+            ctx.fillRect(x,y,sw,sh);
+            ctx.fillStyle=frame.color==='#ffffff'?'#bbb':'#555';
+            ctx.font=`bold ${Math.round(20*s)}px Space Grotesk`;
+            ctx.textAlign='center';ctx.textBaseline='middle';
+            ctx.fillText('?',x+sw/2,y+sh/2);
+        }
+        ctx.restore();
+    });
+
+    // Branding
+    ctx.globalAlpha=.4;
+    ctx.fillStyle=frame.color==='#ffffff'?'#000':'#fff';
+    ctx.font=`bold ${Math.round(12*s)}px Space Grotesk`;
+    ctx.textAlign='center';ctx.textBaseline='bottom';
+    ctx.fillText('Nazsa Pic',w/2,h-Math.round(10*s));
+    ctx.font=`${Math.round(9*s)}px DM Sans`;
+    ctx.fillText(new Date().toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'}),w/2,h-Math.round(1*s));
+    ctx.globalAlpha=1;
+}
+
+function drawBorder(ctx,x,y,w,h,r,border,s,frameColor){
+    const bc=frameColor==='#ffffff'?'#ddd':'#555';
+    if(border.type==='none')return;
+    if(border.type==='solid'){
+        ctx.strokeStyle=bc;ctx.lineWidth=border.w*s;
+        rrPath(ctx,x,y,w,h,r);ctx.stroke();
+    }
+    if(border.type==='dashed'){
+        ctx.setLineDash([6*s,4*s]);ctx.strokeStyle=bc;ctx.lineWidth=border.w*s;
+        rrPath(ctx,x,y,w,h,r);ctx.stroke();ctx.setLineDash([]);
+    }
+    if(border.type==='double'){
+        ctx.strokeStyle=bc;ctx.lineWidth=border.w*s;
+        rrPath(ctx,x,y,w,h,r);ctx.stroke();
+        rrPath(ctx,x+4*s,y+4*s,w-8*s,h-8*s,Math.max(1,r-3*s));ctx.stroke();
+    }
+}
+
+function rrPath(ctx,x,y,w,h,r){
+    r=Math.min(r,w/2,h/2);
+    ctx.beginPath();ctx.moveTo(x+r,y);ctx.lineTo(x+w-r,y);ctx.quadraticCurveTo(x+w,y,x+w,y+r);
+    ctx.lineTo(x+w,y+h-r);ctx.quadraticCurveTo(x+w,y+h,x+w-r,y+h);
+    ctx.lineTo(x+r,y+h);ctx.quadraticCurveTo(x,y+h,x,y+h-r);
+    ctx.lineTo(x,y+r);ctx.quadraticCurveTo(x,y,x+r,y);ctx.closePath();
+}
+
+function drawCover(ctx,img,x,y,w,h){
+    const iw=img.naturalWidth||img.width,ih=img.naturalHeight||img.height;
+    const ir=iw/Math.max(1,ih),sr=w/Math.max(1,h);
+    let sx,sy,sw,sh;
+    if(ir>sr){sh=ih;sw=ih*sr;sx=(iw-sw)/2;sy=0;}
+    else{sw=iw;sh=iw/sr;sx=0;sy=(ih-sh)/2;}
+    ctx.drawImage(img,sx,sy,Math.max(1,sw),Math.max(1,sh),x,y,w,h);
+}
+
+function loadImg(src){
+    const img=new Image();img.src=src;return img;
+}
+
+// ===================== EDITOR =====================
+function renderEdit(){
+    const l=S.layout;
+    cvs.width=l.cW;cvs.height=l.cH;
+    // Perlu render async karena gambar perlu load
+    renderEditAsync();
+    renderStkOverlays();
+}
+
+async function renderEditAsync(){
+    const l=S.layout;
+    cvs.width=l.cW;cvs.height=l.cH;
+    const ctx=cvs.getContext('2d');
+
+    ctx.fillStyle=S.frame.color;ctx.fillRect(0,0,l.cW,l.cH);
+
+    if(S.border.type==='film'){
+        ctx.fillStyle=S.frame.color==='#ffffff'?'#ccc':'#444';
+        const gap=40,r=7,sx=10;
+        for(let y=gap;y<l.cH-10;y+=gap){
+            ctx.beginPath();ctx.arc(sx,y,r,0,Math.PI*2);ctx.fill();
+            ctx.beginPath();ctx.arc(l.cW-sx,y,r,0,Math.PI*2);ctx.fill();
+        }
+    }
+
+    for(let i=0;i<l.lay.length;i++){
+        const slot=l.lay[i];
+        const x=slot.x,y=slot.y,sw=slot.w,sh=slot.h;
+        const rad=6;
+
+        if(S.frame.shadow){
+            ctx.save();ctx.shadowColor='rgba(0,0,0,0.2)';ctx.shadowBlur=8;ctx.shadowOffsetY=3;
+            ctx.fillStyle='#fff';rrPath(ctx,x,y,sw,sh,rad);ctx.fill();ctx.restore();
+        }
+        ctx.fillStyle=S.frame.color==='#ffffff'?'#f5f5f5':'#222';
+        rrPath(ctx,x-3,y-3,sw+6,sh+6,rad+2);ctx.fill();
+        drawBorder(ctx,x-3,y-3,sw+6,sh+6,rad+2,S.border,1,S.frame.color);
+
+        ctx.save();rrPath(ctx,x,y,sw,sh,rad);ctx.clip();
+        if(i<S.photos.length){
+            try{
+                const img=await loadImgAsync(S.photos[i].url);
+                const fx=FXS.find(f=>f.id===S.photos[i].fx);
+                if(fx&&fx.cv!=='none')ctx.filter=fx.cv;
+                drawCover(ctx,img,x,y,sw,sh);
+                ctx.filter='none';
+            }catch(e){}
+        }else{
+            ctx.fillStyle=S.frame.color==='#ffffff'?'#e0e0e0':'#333';
+            ctx.fillRect(x,y,sw,sh);
+        }
+        ctx.restore();
+    }
+
+    ctx.globalAlpha=.4;ctx.fillStyle=S.frame.color==='#ffffff'?'#000':'#fff';
+    ctx.font='bold 12px Space Grotesk';ctx.textAlign='center';ctx.textBaseline='bottom';
+    ctx.fillText('Nazsa Pic',l.cW/2,l.cH-10);
+    ctx.font='9px DM Sans';
+    ctx.fillText(new Date().toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'}),l.cW/2,l.cH-1);
+    ctx.globalAlpha=1;
+}
+
+function loadImgAsync(src){
+    return new Promise((res,rej)=>{
+        const img=new Image();img.onload=()=>res(img);img.onerror=rej;img.src=src;
+    });
+}
+
+// ===================== STICKER =====================
+function addStk(idx){
+    S.stickers.push({id:S.stkId++,idx,xf:.3+Math.random()*.4,yf:.2+Math.random()*.4,sz:S.stkSize});
+    renderStkOverlays();
+}
+function stkSz(d){S.stkSize=Math.max(25,Math.min(180,S.stkSize+d));document.getElementById('stkLbl').textContent=S.stkSize+'px';}
+function clearStk(){if(!S.stickers.length)return;S.stickers=[];renderStkOverlays();toast('Stiker dihapus');}
+
+function renderStkOverlays(){
+    stkLay.innerHTML='';
+    const box=document.getElementById('cvsBox');
+    const dw=box.offsetWidth,dh=box.offsetHeight;
+    S.stickers.forEach(s=>{
+        const d=document.createElement('div');
+        d.className='stk';d.dataset.id=s.id;
+        const dispSz=s.sz*(dw/cvs.width);
+        d.style.width=dispSz+'px';d.style.height=dispSz+'px';
+        d.style.left=(s.xf*dw-dispSz/2)+'px';
+        d.style.top=(s.yf*dh-dispSz/2)+'px';
+        d.innerHTML=STKS[s.idx].s+`<span class="del" onclick="rmStk(${s.id})"><i class="fas fa-times"></i></span>`;
+        let drag=false,sx,sy,ox,oy;
+        function start(e){drag=true;d.style.filter='drop-shadow(0 0 8px rgba(232,67,147,.6))';const p=e.touches?e.touches[0]:e;sx=p.clientX;sy=p.clientY;ox=parseFloat(d.style.left);oy=parseFloat(d.style.top);e.preventDefault();}
+        function move(e){if(!drag)return;const p=e.touches?e.touches[0]:e;const nl=ox+(p.clientX-sx),nt=oy+(p.clientY-sy);d.style.left=nl+'px';d.style.top=nt+'px';s.xf=(nl+dispSz/2)/Math.max(1,dw);s.yf=(nt+dispSz/2)/Math.max(1,dh);e.preventDefault();}
+        function end(){drag=false;d.style.filter='';}
+        d.addEventListener('mousedown',start);d.addEventListener('touchstart',start,{passive:false});
+        document.addEventListener('mousemove',move);document.addEventListener('touchmove',move,{passive:false});
+        document.addEventListener('mouseup',end);document.addEventListener('touchend',end);
+        stkLay.appendChild(d);
+    });
+}
+function rmStk(id){S.stickers=S.stickers.filter(s=>s.id!==id);renderStkOverlays();}
+
+// ===================== SAVE =====================
+async function saveResult(){
+    toast('Menyimpan...');
+    try{
+        await renderEditAsync();
+        const ctx=cvs.getContext('2d');
+        const box=document.getElementById('cvsBox');
+        const dw=box.offsetWidth;
+        for(const s of S.stickers){
+            const px=s.xf*cvs.width,py=s.yf*cvs.height;
+            const sz=s.sz*(cvs.width/dw);
+            try{
+                const img=await svgImg(STKS[s.idx].s);
+                ctx.drawImage(img,px-sz/2,py-sz/2,sz,sz);
+            }catch(e){}
+        }
+        cvs.toBlob(blob=>{
+            const u=URL.createObjectURL(blob);
+            const a=document.createElement('a');a.href=u;a.download=`nazsa-pic-${Date.now()}.png`;a.click();
+            URL.revokeObjectURL(u);toast('Foto tersimpan!','ok');
+        },'image/png');
+    }catch(e){toast('Gagal menyimpan','err');}
+}
+function svgImg(s){
+    return new Promise((res,rej)=>{
+        const b=new Blob([s],{type:'image/svg+xml;charset=utf-8'});
+        const u=URL.createObjectURL(b);
+        const img=new Image();img.onload=()=>{URL.revokeObjectURL(u);res(img);};img.onerror=rej;img.src=u;
+    });
+}
+
+// ===================== TOAST =====================
+function toast(msg,type){
+    const c=document.getElementById('toasts');
+    const d=document.createElement('div');d.className='tst';
+    if(type==='ok')d.style.borderColor='var(--green)';
+    if(type==='err')d.style.borderColor='#e74c3c';
+    d.textContent=msg;c.appendChild(d);setTimeout(()=>d.remove(),2200);
+}
+</script>
+</body>
+</html>
